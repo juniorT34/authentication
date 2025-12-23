@@ -13,15 +13,23 @@ router = APIRouter()
 
 @router.post("/users", response_model=UserRead)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    hashed_password = get_password_hash(user.password)
+    try:
+        hashed_password = get_password_hash(user.password)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error hashing password: {str(e)}. You may need to reinstall bcrypt: pip install bcrypt"
+        )
+    
+    # Check if user with this email already exists
+    existing_user = db.query(User).filter(User.email == user.email).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create new user
     new_user = User(email=user.email, hashed_password=hashed_password)
-    if new_user.email is None:
-        raise HTTPException(status_code=400, detail="Email is required")
-    if new_user.hashed_password is None:
-        raise HTTPException(status_code=400, detail="Password is required")
-
-    if new_user.email in db:
-        raise HTTPException(status_code=400, detail="Email already exists")
     try:
         db.add(new_user)
         db.commit()
