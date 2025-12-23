@@ -2,6 +2,11 @@ from sqlalchemy import Column, Integer, String, DateTime, Boolean
 from sqlalchemy.types import Enum as SQLAlchemyEnum
 from app.database import Base
 from datetime import datetime, timezone
+from enum import Enum
+
+class Role(str, Enum):
+    ADMIN = "admin"
+    USER = "user"
 
 class User(Base):
     __tablename__ = "users"
@@ -9,10 +14,6 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
-    role = Column(Enum(Role), default=Role.USER.value)
+    role = Column(SQLAlchemyEnum(Role), default=Role.USER)
     created_at = Column(DateTime, default=datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=datetime.now(timezone.utc))
-
-class Role(Enum):
-    ADMIN = "admin"
-    USER = "user"

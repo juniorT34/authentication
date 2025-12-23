@@ -5,9 +5,9 @@ from dotenv import load_dotenv
 import os
 
 load_dotenv()
-db_url = os.getenv("DATABASE_URL")
+db_url = os.getenv("DATABASE_URL", "sqlite:///./auth.db")
 
-engine = create_engine(db_url)
+engine = create_engine(db_url, connect_args={"check_same_thread": False} if "sqlite" in db_url else {})
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
